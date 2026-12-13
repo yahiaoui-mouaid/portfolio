@@ -1,26 +1,27 @@
-# Mouaid Yahiaoui, portfolio
+# Mouaid Yahiaoui — Virtual Art-Gallery Portfolio
 
-Static site built with [Astro](https://astro.build). No client framework: the only JavaScript is the
-theme toggle and Astro's view-transition router.
+Interactive virtual museum portfolio built with [Astro](https://astro.build) and [Three.js](https://threejs.org).
 
 ```bash
 npm install
 npm run dev       # http://localhost:4321
 npm run build     # static output in dist/
+npm run preview   # preview built dist/ locally
 ```
+
+## Architecture
+
+- **3D Curved Corridor (`src/gallery/`):** Procedural curved obsidian gallery with 10 mitered satin-brass exhibit frames (5 Projects along the left wall, 5 Degrees & Certificates along the right wall), warm amber overhead spotlights, continuous baseboard LED strips, and real-time blurred planar floor reflections.
+- **Exhibit Artwork (`src/gallery/ExhibitArt.ts`):** HiDPI museum canvas posters generated for every exhibit plus live GPU-native `VideoTexture` playback inside featured video frames (`AVI-Conseil` and `Boutique`).
+- **Recruiter Controls (`src/components/`):** Category filters (`All`, `Projects`, `Education`, `Certificates`), Quick-Jump Exhibition Index, Curatorial Detail Drawer, About / Contact / Print-Ready Resume modal, and a swipeable dark-museum mobile/2D gallery view.
+- **Standalone Project Routes (`src/pages/work/[slug].astro`):** Shareable static case-study pages styled in the same obsidian & brass aesthetic, linking back directly into the focused 3D exhibit via `/#exhibit-<slug>`.
 
 ## Editing content
 
-- Projects: `src/data/projects.ts` (each project lists what I wrote and what the AI wrote).
-- Videos: `public/videos/<name>.mp4`, with a poster frame in `src/assets/posters/`. To add one, compress it first, for example:
-  `ffmpeg -i in.mp4 -an -vf "scale=1280:-2,fps=30" -c:v libx264 -preset slow -crf 28 -movflags +faststart public/videos/name.mp4`
-- Path (education, club), about, skills, certificates and contact: `src/pages/index.astro`.
-- The laptop hero and its terminal lines: `src/components/Hero.astro`.
+- **Projects:** `src/data/projects.ts`
+- **Education, Certificates, Profile, Skills & Contact:** `src/data/gallery.ts`
+- **Videos & Posters:** `public/videos/<name>.mp4` with a matching poster in `src/assets/posters/`.
 
 ## Deploying
 
-Any static host works (Netlify, Vercel, Cloudflare Pages, Render static site): build command
-`npm run build`, publish directory `dist`. Set `site` in `astro.config.mjs` to the final URL.
-
-If you deploy to GitHub Pages under `/portfolio/`, also set `base: '/portfolio'` in
-`astro.config.mjs` and prefix internal links with `import.meta.env.BASE_URL`.
+Any static host works (GitHub Pages, Netlify, Vercel, Cloudflare Pages, Render): build command `npm run build`, publish directory `dist`. Set `site` in `astro.config.mjs` to the final URL.

@@ -1,0 +1,415 @@
+---
+// Curatorial Detail Drawer — populated dynamically on exhibit selection from gallery-data
+---
+
+<aside
+  id="exhibit-drawer"
+  class="drawer no-print"
+  aria-hidden="true"
+  aria-labelledby="drawer-title"
+  role="dialog"
+>
+  <div class="drawer-head">
+    <div class="drawer-kicker-row">
+      <p class="drawer-kicker mono" id="drawer-kicker">NO. 01 · PROJECT · 2025</p>
+      <button type="button" class="drawer-close" data-action="close-drawer" aria-label="Return to corridor">
+        <span class="mono">ESC</span>
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M3 3l10 10M13 3L3 13" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+
+    <p class="drawer-badge mono" id="drawer-badge">Client Project</p>
+    <h2 class="drawer-title serif" id="drawer-title">Exhibit Title</h2>
+    <p class="drawer-sub" id="drawer-sub">Exhibit subtitle</p>
+  </div>
+
+  <div class="drawer-body" id="drawer-body">
+    <!-- Media showcase (video or API card or institution seal) -->
+    <div class="drawer-media" id="drawer-media"></div>
+
+    <!-- Key metric strip -->
+    <div class="drawer-stat" id="drawer-stat" hidden>
+      <span class="stat-val mono" id="drawer-stat-val"></span>
+      <span class="stat-lbl" id="drawer-stat-lbl"></span>
+    </div>
+
+    <!-- Summary narrative -->
+    <p class="drawer-summary" id="drawer-summary"></p>
+    <p class="drawer-note" id="drawer-note" hidden></p>
+
+    <!-- Project: "Who wrote what" split -->
+    <div class="drawer-split" id="drawer-split" hidden>
+      <section class="split-card split-me">
+        <h3><span class="dot" aria-hidden="true"></span>Back end, written by me</h3>
+        <ul class="split-list" id="drawer-backend-list"></ul>
+        <ul class="m-tags" id="drawer-backend-stack"></ul>
+      </section>
+
+      <section class="split-card split-ai">
+        <h3><span class="dot" aria-hidden="true"></span>Front end, 100% written by AI</h3>
+        <ul class="split-list" id="drawer-frontend-list"></ul>
+        <ul class="m-tags" id="drawer-frontend-stack"></ul>
+      </section>
+    </div>
+
+    <!-- Education / Certificate Highlights -->
+    <div class="drawer-highlights" id="drawer-highlights" hidden>
+      <h3 class="section-lbl mono">CURRICULUM &amp; FOCUS</h3>
+      <ul class="split-list" id="drawer-highlights-list"></ul>
+      <ul class="m-tags" id="drawer-tags"></ul>
+    </div>
+
+    <!-- Direct external & case-study links -->
+    <div class="drawer-links" id="drawer-links"></div>
+  </div>
+
+  <nav class="drawer-foot" aria-label="Step between exhibits">
+    <button type="button" class="step-btn" data-action="prev-exhibit">
+      <span aria-hidden="true">←</span>
+      <span>Previous</span>
+    </button>
+    <span class="step-pos mono" id="drawer-pos">01 / 10</span>
+    <button type="button" class="step-btn" data-action="next-exhibit">
+      <span>Next</span>
+      <span aria-hidden="true">→</span>
+    </button>
+  </nav>
+</aside>
+
+<style>
+  .drawer {
+    position: fixed;
+    top: 4.5rem;
+    right: var(--gutter);
+    bottom: 1.25rem;
+    z-index: 45;
+    width: min(32.5rem, calc(100vw - var(--gutter) * 2));
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    border-radius: 16px;
+    border: 1px solid rgb(217 180 104 / 0.36);
+    background: linear-gradient(180deg, rgb(18 15 12 / 0.94), rgb(10 9 7 / 0.97));
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    box-shadow: var(--shadow-museum);
+    transform: translateX(calc(100% + 3rem));
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 0.45s var(--ease),
+      opacity 0.35s var(--ease);
+    overflow: hidden;
+  }
+
+  .drawer.open {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .drawer-head {
+    padding: 1.25rem 1.4rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: radial-gradient(90% 100% at 50% 0%, rgb(217 180 104 / 0.1), transparent 70%);
+  }
+
+  .drawer-kicker-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .drawer-kicker {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+  }
+
+  .drawer-close {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgb(255 245 225 / 0.03);
+    color: var(--ivory-2);
+    font-size: 0.68rem;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .drawer-close:hover {
+    border-color: var(--gold);
+    color: var(--gold-bright);
+  }
+
+  .drawer-badge {
+    display: inline-block;
+    margin-top: 0.7rem;
+    padding: 0.18rem 0.55rem;
+    border-radius: 4px;
+    border: 1px solid rgb(217 180 104 / 0.34);
+    background: rgb(217 180 104 / 0.1);
+    color: var(--gold-bright);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .drawer-title {
+    margin-top: 0.45rem;
+    font-size: clamp(1.9rem, 3.2vw, 2.55rem);
+    font-weight: 500;
+    line-height: 1.02;
+    color: var(--ivory);
+  }
+
+  .drawer-sub {
+    margin-top: 0.32rem;
+    font-size: 0.92rem;
+    color: var(--ivory-2);
+  }
+
+  .drawer-body {
+    overflow-y: auto;
+    padding: 1.25rem 1.4rem 1.5rem;
+    display: grid;
+    gap: 1.15rem;
+    align-content: start;
+  }
+
+  .drawer-media :global(video) {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    border: 1px solid var(--line-2);
+    background: #080706;
+    object-fit: contain;
+  }
+
+  .drawer-media :global(.api-box) {
+    padding: 1rem 1.15rem;
+    border-radius: 10px;
+    border: 1px solid var(--line-2);
+    background:
+      radial-gradient(90% 100% at 100% 0%, rgb(217 180 104 / 0.14), transparent 65%),
+      #0c0a08;
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .drawer-media :global(.api-method) {
+    color: var(--gold-bright);
+    font-weight: 600;
+    margin-right: 0.4rem;
+  }
+
+  .drawer-media :global(.api-status) {
+    font-size: 0.76rem;
+    color: var(--ivory-3);
+  }
+
+  .drawer-media :global(.cred-banner) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.15rem;
+    border-radius: 10px;
+    border: 1px solid var(--line-2);
+    background: radial-gradient(80% 120% at 10% 0%, rgb(217 180 104 / 0.16), transparent 65%), #0c0b09;
+  }
+
+  .drawer-media :global(.cred-monogram) {
+    font-family: var(--serif);
+    font-size: 2.15rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--gold-bright);
+  }
+
+  .drawer-media :global(.cred-inst) {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    color: var(--ivory-2);
+    text-transform: uppercase;
+  }
+
+  .drawer-stat {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: rgb(217 180 104 / 0.05);
+  }
+
+  .stat-val {
+    font-size: 1.55rem;
+    font-weight: 600;
+    color: var(--gold-bright);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .stat-lbl {
+    font-size: 0.84rem;
+    color: var(--ivory-2);
+    line-height: 1.4;
+  }
+
+  .drawer-summary {
+    font-size: 0.96rem;
+    line-height: 1.65;
+    color: var(--ivory);
+  }
+
+  .drawer-note {
+    padding-left: 0.9rem;
+    border-left: 2px solid var(--gold);
+    font-size: 0.86rem;
+    color: var(--ivory-2);
+  }
+
+  .drawer-split {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .split-card {
+    padding: 1rem 1.05rem;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: rgb(255 245 225 / 0.02);
+    border-top: 2px solid;
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .split-me {
+    border-top-color: var(--me);
+  }
+
+  .split-ai {
+    border-top-color: var(--ai);
+  }
+
+  .split-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .split-me h3 {
+    color: var(--me);
+  }
+
+  .split-ai h3 {
+    color: var(--ai);
+  }
+
+  .split-card .dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .section-lbl {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    margin-bottom: 0.65rem;
+  }
+
+  .drawer-highlights {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .split-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .split-list :global(li) {
+    position: relative;
+    padding-left: 0.95rem;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--ivory-2);
+  }
+
+  .split-list :global(li::before) {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.65em;
+    width: 0.4rem;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .drawer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    padding-top: 0.25rem;
+  }
+
+  .drawer-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1.25rem;
+    border-top: 1px solid var(--line);
+    background: rgb(10 9 7 / 0.85);
+  }
+
+  .step-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ivory-2);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .step-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold-bright);
+  }
+
+  .step-pos {
+    font-size: 0.72rem;
+    color: var(--ivory-3);
+    letter-spacing: 0.08em;
+  }
+
+  @media (max-width: 48rem) {
+    .drawer {
+      top: 0.75rem;
+      right: 0.75rem;
+      left: 0.75rem;
+      bottom: 0.75rem;
+      width: auto;
+    }
+  }
+</style>

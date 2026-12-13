@@ -1,5 +1,5 @@
 ---
-// Who wrote what: the back end (me) beside the front end (AI).
+// Who wrote what: the back end (Mouaid) beside the front end (100% written by AI).
 import type { Project } from '../data/projects';
 
 interface Props {
@@ -11,60 +11,99 @@ const { project } = Astro.props;
 
 <div class="split">
   <section class="side side-me" aria-labelledby={`me-${project.slug}`}>
-    <h3 id={`me-${project.slug}`}><span class="dot"></span>Back end, written by me</h3>
-    <ul>
+    <h3 id={`me-${project.slug}`}><span class="dot" aria-hidden="true"></span>Back end, written by me</h3>
+    <ul class="items">
       {project.backend.map((item) => <li>{item}</li>)}
     </ul>
-    <ul class="tags">{project.stack.map((s) => <li>{s}</li>)}</ul>
+    <ul class="m-tags">{project.stack.map((s) => <li>{s}</li>)}</ul>
   </section>
+
   <section class="side side-ai" aria-labelledby={`ai-${project.slug}`}>
-    <h3 id={`ai-${project.slug}`}><span class="dot"></span>Front end, 100% written by AI</h3>
-    <ul>
+    <h3 id={`ai-${project.slug}`}><span class="dot" aria-hidden="true"></span>Front end, 100% written by AI</h3>
+    <ul class="items">
       {project.frontend.map((item) => <li>{item}</li>)}
     </ul>
-    <ul class="tags">{project.frontendStack.map((s) => <li>{s}</li>)}</ul>
+    <ul class="m-tags">{project.frontendStack.map((s) => <li>{s}</li>)}</ul>
   </section>
 </div>
 
 <style>
   .split {
     display: grid;
-    grid-template-columns: 1.6fr 1fr;
-    gap: 1rem;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 1.15rem;
   }
+
   .side {
-    padding: clamp(1.25rem, 3vw, 2rem);
-    border-radius: var(--radius-lg);
-    background: var(--card);
+    padding: clamp(1.25rem, 3vw, 1.85rem);
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgb(22 19 15 / 0.85), rgb(13 11 9 / 0.92));
     border: 1px solid var(--line);
-    border-top: 3px solid;
+    border-top: 2px solid;
+    display: grid;
+    gap: 1rem;
+    align-content: start;
   }
-  .side-me { border-top-color: var(--me); }
-  .side-ai { border-top-color: var(--ai); }
+
+  .side-me {
+    border-top-color: var(--me);
+  }
+
+  .side-ai {
+    border-top-color: var(--ai);
+  }
+
   h3 {
     display: flex;
     align-items: center;
     gap: 0.55rem;
-    font-size: var(--t-body);
-    font-weight: 650;
-    margin-bottom: 1rem;
+    font-size: 0.95rem;
+    font-weight: 600;
   }
-  .side-me h3 { color: var(--me); }
-  .side-ai h3 { color: var(--ai); }
-  .dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: currentColor; }
-  ul:not(.tags) { display: grid; gap: 0.65rem; padding: 0; list-style: none; margin-bottom: 1.25rem; }
-  li { color: var(--ink-2); line-height: 1.55; }
-  ul:not(.tags) li { position: relative; padding-left: 1.1rem; max-width: 62ch; }
-  ul:not(.tags) li::before {
+
+  .side-me h3 {
+    color: var(--me);
+  }
+
+  .side-ai h3 {
+    color: var(--ai);
+  }
+
+  .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .items {
+    display: grid;
+    gap: 0.65rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .items li {
+    position: relative;
+    padding-left: 1.1rem;
+    color: var(--ivory-2);
+    line-height: 1.58;
+    font-size: 0.94rem;
+  }
+
+  .items li::before {
     content: '';
     position: absolute;
     left: 0;
     top: 0.7em;
     width: 0.45rem;
     height: 1px;
-    background: currentColor;
+    background: var(--gold);
   }
+
   @media (max-width: 48rem) {
-    .split { grid-template-columns: 1fr; }
+    .split {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

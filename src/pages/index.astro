@@ -1,461 +1,685 @@
 ---
 import Base from '../layouts/Base.astro';
-import Hero from '../components/Hero.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import MiniCard from '../components/MiniCard.astro';
-import { projects } from '../data/projects';
+import GalleryHUD from '../components/GalleryHUD.astro';
+import ExhibitDrawer from '../components/ExhibitDrawer.astro';
+import ProfileModal from '../components/ProfileModal.astro';
+import MobileGallery from '../components/MobileGallery.astro';
+import { exhibits, profile } from '../data/gallery';
 
-const featured = projects.filter((p) => p.featured);
-const others = projects.filter((p) => !p.featured);
-
-const path = [
-  {
-    mark: 'Now',
-    when: 'Current',
-    status: 'CS team leader',
-    title: 'Computer Science Team Leader',
-    org: 'OTC Club, Batna 2 University',
-    text: [
-      'I’m a member of OTC Club at Batna 2 University, and I recently became the CS team leader. It’s a student club, so most of the work is practical: planning sessions, helping members with the basics, answering questions, and keeping the CS side organised enough that people actually show up and get something out of it.',
-      'I’m not running a company here. I’m learning how to coordinate a small team, explain things clearly, and follow through on what I said I’d do. Some weeks go well, some don’t. I keep it honest and keep going.',
-    ],
-    tags: ['Volunteer', 'Teaching', 'Team coordination'],
-  },
-  {
-    mark: 'M.Sc',
-    when: '2026 to 2028',
-    status: 'In progress',
-    title: 'Master of Science in Data Science',
-    org: 'Currently enrolled',
-    text: [
-      'Advanced training in machine learning, statistical learning theory, big data processing and applied data science, building on a statistical foundation toward production-grade modelling systems.',
-    ],
-    tags: ['Machine learning', 'Statistical learning', 'Big data'],
-  },
-  {
-    mark: 'B.Sc',
-    when: 'Graduated 2026',
-    status: 'Completed',
-    title: 'Bachelor of Science in Statistics and Data Analysis',
-    org: 'Graduated',
-    text: [
-      'Core curriculum in probability theory, regression analysis, data visualisation and programming with Python.',
-    ],
-    tags: ['Probability', 'Regression', 'Python'],
-  },
-];
-
-const stats = [
-  { value: '5', label: 'projects shipped, one of them for a client' },
-  { value: '100%', label: 'of the front ends written by AI, directed by me', ai: true },
-  { value: '3', label: 'professional certificates from Meta, IBM and Imperial College' },
-];
-
-const skills = [
-  { area: 'Statistics and analytics', items: ['Python', 'Statistical modelling', 'Hypothesis testing', 'Regression', 'Data visualisation'] },
-  { area: 'Data science and ML', items: ['scikit-learn', 'pandas', 'NumPy', 'Jupyter', 'Feature engineering', 'Model evaluation'] },
-  { area: 'Back-end development', items: ['Django', 'Django REST Framework', 'Djoser', 'JWT auth', 'REST APIs', 'PostgreSQL', 'MySQL', 'Redis', 'Docker', 'Git', 'GitHub'] },
-  { area: 'Working with AI', items: ['LLM prompting', 'AI-assisted development', 'Prompt engineering', 'Directing coding agents'] },
-];
-
-const certificates = [
-  {
-    issuer: 'Meta',
-    status: 'Verified',
-    title: 'Meta Back-End Developer Professional Certificate',
-    platform: 'Coursera, professional certificate',
-    text: 'Back-end development with Django, APIs, database management, version control and production-ready deployment.',
-    href: 'https://www.coursera.org/account/accomplishments/specialization/H6TZL5518F8Y',
-  },
-  {
-    issuer: 'IBM',
-    status: 'Verified',
-    title: 'IBM Data Science Professional Certificate',
-    platform: 'Coursera, professional certificate',
-    text: 'End-to-end data science: Python, SQL, data analysis, machine learning and data visualisation.',
-    href: 'https://www.coursera.org/account/accomplishments/specialization/SG3JFYJV6M38',
-  },
-  {
-    issuer: 'Imperial College London',
-    status: 'In progress',
-    title: 'Mathematics for Machine Learning Specialization',
-    platform: 'Coursera, specialization',
-    text: 'Foundational mathematics for machine learning: linear algebra, multivariate calculus and principal component analysis.',
-    href: null,
-  },
-];
-
-const statement =
-  'I hold a bachelor’s degree in statistics and data analysis and I’m now doing a master’s in data science. Statistics gave me the instinct to find structure in messy data. Certificates from Meta, IBM and Imperial College London added hands-on back-end skills. I’m looking for roles where I can apply statistical modelling, machine learning and back-end development to real problems.';
+const serializedExhibits = JSON.stringify(exhibits);
 ---
 
 <Base
-  title="Mouaid Yahiaoui, statistics, data science and back end"
-  description="Statistics and data science student who builds Django back ends. Every front end in these projects is 100% written by AI."
+  title={`${profile.name} — Virtual Exhibition Portfolio`}
+  description="Interactive virtual art-gallery portfolio of Mouaid Yahiaoui: Statistics, Data Science & Django Back-End Engineering."
+  fullScreen
 >
-  <Hero />
+  <main id="gallery-root" class="gallery-root">
+    <!-- 3D Curved Corridor Stage -->
+    <div id="stage-3d" class="stage-3d no-print">
+      <canvas id="gallery-canvas" aria-label="Interactive 3D virtual art gallery corridor"></canvas>
 
-  <!-- Work -->
-  <section id="work" class="section wrap" data-stage="1" aria-labelledby="work-title">
-    <div class="section-head">
-      <h2 id="work-title">Selected work</h2>
-      <p>Five projects. I wrote every back end. <span class="ai">Every front end is 100% written by AI.</span></p>
-    </div>
-
-    <div class="grid-2">
-      {featured.map((p) => <ProjectCard project={p} />)}
-    </div>
-    <div class="grid-3">
-      {others.map((p) => <MiniCard project={p} />)}
-    </div>
-  </section>
-
-  <!-- Path -->
-  <section id="path" class="section wrap" data-stage="2" aria-labelledby="path-title">
-    <div class="section-head">
-      <h2 id="path-title">The path so far</h2>
-      <p>Newest first. Statistics, then data science, with a student club on the side.</p>
-    </div>
-
-    <ol class="path">
-      {
-        path.map((s, i) => (
-          <li class:list={['step', { current: i === 0 }]}>
-            <span class="year mono" aria-hidden="true">{s.mark}</span>
-            <div class="step-body">
-              <p class="step-meta">
-                <span class="pill pill-solid">{s.when}</span>
-                <span class="pill">{s.status}</span>
-              </p>
-              <h3>{s.title}</h3>
-              <p class="org">{s.org}</p>
-              {s.text.map((t) => <p class="step-text">{t}</p>)}
-              <ul class="tags">{s.tags.map((t) => <li>{t}</li>)}</ul>
-            </div>
-          </li>
-        ))
-      }
-    </ol>
-  </section>
-
-  <!-- About -->
-  <section id="about" class="section wrap" aria-labelledby="about-title">
-    <h2 id="about-title" class="about-kicker">About</h2>
-    <p class="statement" data-reveal>
-      {statement.split(' ').map((w) => <span class="w">{w} </span>)}
-    </p>
-
-    <ul class="stats">
-      {
-        stats.map((s) => (
-          <li class:list={['stat-card', { 'stat-ai': s.ai }]}>
-            <span class="stat-value mono">{s.value}</span>
-            <span class="stat-label">{s.label}</span>
-          </li>
-        ))
-      }
-    </ul>
-
-    <h3 class="sub-title" id="skills">Technical range</h3>
-    <p class="sub-lead">Statistical computing, data science, and the software engineering to ship it.</p>
-    <div class="skills">
-      {
-        skills.map((s) => (
-          <div class="skill">
-            <h4>{s.area}</h4>
-            <ul class="tags">{s.items.map((t) => <li>{t}</li>)}</ul>
-          </div>
-        ))
-      }
-    </div>
-
-    <h3 class="sub-title" id="certificates">Certificates</h3>
-    <p class="sub-lead">Industry-recognised credentials from Coursera that complement the academic track.</p>
-    <ul class="certs">
-      {
-        certificates.map((c) => (
-          <li class="cert">
-            <p class="cert-top">
-              <span class="cert-issuer">{c.issuer}</span>
-              <span class:list={['pill', c.href ? 'pill-me' : null]}>{c.status}</span>
-            </p>
-            <h4>{c.title}</h4>
-            <p class="cert-platform mono">{c.platform}</p>
-            <p class="cert-text">{c.text}</p>
-            {c.href ? (
-              <a class="cert-link" href={c.href} target="_blank" rel="noopener">
-                View credential<span class="visually-hidden"> (opens in a new tab)</span>
-              </a>
-            ) : (
-              <p class="cert-link muted">Credential after completion</p>
-            )}
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-
-  <!-- Contact -->
-  <section id="contact" class="section contact" data-stage="3" aria-labelledby="contact-title">
-    <div class="wrap contact-inner">
-      <div class="contact-copy">
-        <h2 id="contact-title">Let’s connect</h2>
-        <p>Looking for opportunities in data science, statistical analysis and back-end development.</p>
-      </div>
-
-      <div class="console">
-        <div class="console-head">
-          <span></span><span></span><span></span>
-          <p class="mono">POST /contact</p>
-        </div>
-        <div class="console-body mono" aria-live="polite" data-console>
-          <p><span class="me">$</span> contact --email</p>
-          <p class="out">yahiaouimouaid@gmail.com</p>
-        </div>
-        <div class="console-actions">
-          <button class="btn btn-solid" type="button" data-copy="yahiaouimouaid@gmail.com">Copy email</button>
-          <a class="btn" href="mailto:yahiaouimouaid@gmail.com">Write an email</a>
-          <a class="btn" href="https://www.linkedin.com/in/mouaid-yahiaoui-a2bb2b284/" target="_blank" rel="noopener">LinkedIn</a>
-          <a class="btn" href="https://github.com/yahiaoui-mouaid" target="_blank" rel="noopener">GitHub</a>
+      <!-- Subtle architectural entrance veil fading out once exhibit canvases render -->
+      <div id="gallery-loader" class="loader" aria-live="polite">
+        <div class="loader-inner">
+          <p class="loader-kicker mono">VIRTUAL EXHIBITION · {profile.name.toUpperCase()}</p>
+          <p class="loader-title serif">Entering the Gallery</p>
+          <div class="loader-bar" aria-hidden="true"><span></span></div>
         </div>
       </div>
+
+      <!-- Discreet entrance vignette caption (fades gently as soon as user walks forward) -->
+      <div id="entrance-caption" class="entrance-caption" aria-hidden="true">
+        <p class="mono">CURATED PORTFOLIO EXHIBITION</p>
+        <h1 class="serif">Mouaid Yahiaoui</h1>
+        <p class="entrance-sub">Scroll or drag to walk the corridor · Click any brass frame to inspect</p>
+      </div>
     </div>
-  </section>
+
+    <!-- Graceful Swipeable Dark-Museum Fallback (Mobile / Reduced Motion / 2D Toggle) -->
+    <MobileGallery />
+
+    <!-- Museum Navigation HUD, Quick-Jump Index & Hover Placard -->
+    <GalleryHUD />
+
+    <!-- Curatorial Detail Drawer -->
+    <ExhibitDrawer />
+
+    <!-- About, Technical Range, Past CS Team Leader (brief), Contact & Print-Ready Resume -->
+    <ProfileModal />
+  </main>
+
+  <script id="gallery-data" type="application/json" set:html={serializedExhibits}></script>
 </Base>
 
 <script>
-  function setupPage() {
-    // Project videos play only while on screen, and never when motion is reduced.
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const videos = document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]');
-    if (!reduce && 'IntersectionObserver' in window) {
-      const io = new IntersectionObserver(
-        (entries) => {
-          for (const e of entries) {
-            const v = e.target as HTMLVideoElement;
-            if (e.isIntersecting) {
-              if (v.preload === 'none') v.preload = 'auto';
-              v.play().catch(() => {});
-            } else v.pause();
+  import type { Exhibit, ExhibitCategory } from '../data/gallery';
+  import { GalleryController, supportsWebGL } from '../gallery/GalleryController';
+
+  const dataEl = document.getElementById('gallery-data');
+  const exhibits: Exhibit[] = dataEl ? JSON.parse(dataEl.textContent || '[]') : [];
+
+  const stage3d = document.getElementById('stage-3d') as HTMLElement | null;
+  const canvas = document.getElementById('gallery-canvas') as HTMLCanvasElement | null;
+  const loader = document.getElementById('gallery-loader') as HTMLElement | null;
+  const entranceCaption = document.getElementById('entrance-caption') as HTMLElement | null;
+  const mobileGallery = document.getElementById('mobile-gallery') as HTMLElement | null;
+
+  // HUD elements
+  const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+  const indexPanel = document.getElementById('gallery-index') as HTMLElement | null;
+  const indexToggleBtn = document.querySelector<HTMLButtonElement>('[data-action="toggle-index"]');
+  const modeToggleBtn = document.querySelector<HTMLButtonElement>('[data-action="toggle-mode"]');
+  const scrubberFill = document.getElementById('scrubber-fill') as HTMLElement | null;
+  const bayBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-bay]'));
+
+  // Placard elements
+  const placard = document.getElementById('museum-placard') as HTMLElement | null;
+  const placardNum = document.querySelector('[data-placard-num]');
+  const placardCat = document.querySelector('[data-placard-cat]');
+  const placardYear = document.querySelector('[data-placard-year]');
+  const placardTitle = document.querySelector('[data-placard-title]');
+  const placardSub = document.querySelector('[data-placard-sub]');
+
+  // Detail drawer elements
+  const drawer = document.getElementById('exhibit-drawer') as HTMLElement | null;
+  const drawerBody = document.getElementById('drawer-body') as HTMLElement | null;
+  const drawerKicker = document.getElementById('drawer-kicker');
+  const drawerBadge = document.getElementById('drawer-badge');
+  const drawerTitle = document.getElementById('drawer-title');
+  const drawerSub = document.getElementById('drawer-sub');
+  const drawerMedia = document.getElementById('drawer-media');
+  const drawerStat = document.getElementById('drawer-stat') as HTMLElement | null;
+  const drawerStatVal = document.getElementById('drawer-stat-val');
+  const drawerStatLbl = document.getElementById('drawer-stat-lbl');
+  const drawerSummary = document.getElementById('drawer-summary');
+  const drawerNote = document.getElementById('drawer-note') as HTMLElement | null;
+  const drawerSplit = document.getElementById('drawer-split') as HTMLElement | null;
+  const drawerBackendList = document.getElementById('drawer-backend-list');
+  const drawerBackendStack = document.getElementById('drawer-backend-stack');
+  const drawerFrontendList = document.getElementById('drawer-frontend-list');
+  const drawerFrontendStack = document.getElementById('drawer-frontend-stack');
+  const drawerHighlights = document.getElementById('drawer-highlights') as HTMLElement | null;
+  const drawerHighlightsList = document.getElementById('drawer-highlights-list');
+  const drawerTags = document.getElementById('drawer-tags');
+  const drawerLinks = document.getElementById('drawer-links');
+  const drawerPos = document.getElementById('drawer-pos');
+
+  // Profile / Resume modal elements
+  const profileBackdrop = document.getElementById('profile-backdrop') as HTMLElement | null;
+  const profileTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-profile-tab]'));
+  const profilePanes = Array.from(document.querySelectorAll<HTMLElement>('[data-pane]'));
+
+  let controller: GalleryController | null = null;
+  let activeCategory: 'all' | ExhibitCategory = 'all';
+  let activeExhibitId: string | null = null;
+  let useFlatMode = false;
+
+  function renderDrawer(ex: Exhibit | null): void {
+    if (!drawer) return;
+
+    // Pause any playing video before switching or closing
+    drawerMedia?.querySelectorAll('video').forEach((v) => v.pause());
+
+    if (!ex) {
+      activeExhibitId = null;
+      drawer.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('is-inspecting');
+      if (entranceCaption) entranceCaption.hidden = false;
+      if (location.hash.startsWith('#exhibit-')) {
+        history.replaceState(null, '', location.pathname);
+      }
+      return;
+    }
+
+    activeExhibitId = ex.id;
+    document.body.classList.add('is-inspecting');
+    if (entranceCaption) entranceCaption.hidden = true;
+    if (drawerKicker) {
+      drawerKicker.textContent = `NO. ${ex.number} · ${ex.categoryLabel.toUpperCase()} · ${ex.year.toUpperCase()}`;
+    }
+    if (drawerBadge) drawerBadge.textContent = ex.badge;
+    if (drawerTitle) drawerTitle.textContent = ex.title;
+    if (drawerSub) drawerSub.textContent = ex.subtitle;
+    if (drawerSummary) drawerSummary.textContent = ex.summary;
+
+    // Media slot
+    if (drawerMedia) {
+      drawerMedia.innerHTML = '';
+      if (ex.video) {
+        const video = document.createElement('video');
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = 'metadata';
+        if (ex.posterSrc) video.poster = ex.posterSrc;
+        video.setAttribute('aria-label', `Screen recording of ${ex.title}`);
+        const src = document.createElement('source');
+        src.src = ex.video;
+        src.type = 'video/mp4';
+        video.appendChild(src);
+        drawerMedia.appendChild(video);
+      } else if (ex.endpoint) {
+        const [method, ...rest] = ex.endpoint.split(' ');
+        const box = document.createElement('div');
+        box.className = 'api-box';
+        box.innerHTML = `
+          <p><span class="api-method"></span><span class="api-path"></span></p>
+          <p class="api-status">200 OK · Production REST Architecture</p>
+        `;
+        box.querySelector('.api-method')!.textContent = method;
+        box.querySelector('.api-path')!.textContent = rest.join(' ');
+        drawerMedia.appendChild(box);
+      } else {
+        const banner = document.createElement('div');
+        banner.className = 'cred-banner';
+        banner.innerHTML = `
+          <span class="cred-monogram"></span>
+          <span class="cred-inst"></span>
+        `;
+        banner.querySelector('.cred-monogram')!.textContent = ex.monogram ?? ex.categoryLabel;
+        banner.querySelector('.cred-inst')!.textContent = ex.institution ?? ex.year;
+        drawerMedia.appendChild(banner);
+      }
+    }
+
+    // Headline stat
+    if (drawerStat && drawerStatVal && drawerStatLbl) {
+      if (ex.stat) {
+        drawerStatVal.textContent = ex.stat.value;
+        drawerStatLbl.textContent = ex.stat.label;
+        drawerStat.hidden = false;
+      } else {
+        drawerStat.hidden = true;
+      }
+    }
+
+    // Optional note
+    if (drawerNote) {
+      if (ex.note) {
+        drawerNote.textContent = ex.note;
+        drawerNote.hidden = false;
+      } else {
+        drawerNote.hidden = true;
+      }
+    }
+
+    // Project split vs Education/Certificate highlights
+    if (drawerSplit && drawerHighlights) {
+      if (ex.backend && ex.frontend) {
+        drawerSplit.hidden = false;
+        drawerHighlights.hidden = true;
+
+        if (drawerBackendList) {
+          drawerBackendList.innerHTML = '';
+          ex.backend.forEach((item) => {
+            const li = document.createElement('li');
+            li.textContent = item;
+            drawerBackendList.appendChild(li);
+          });
+        }
+        if (drawerBackendStack) {
+          drawerBackendStack.innerHTML = '';
+          (ex.stack ?? []).forEach((s) => {
+            const li = document.createElement('li');
+            li.textContent = s;
+            drawerBackendStack.appendChild(li);
+          });
+        }
+        if (drawerFrontendList) {
+          drawerFrontendList.innerHTML = '';
+          ex.frontend.forEach((item) => {
+            const li = document.createElement('li');
+            li.textContent = item;
+            drawerFrontendList.appendChild(li);
+          });
+        }
+        if (drawerFrontendStack) {
+          drawerFrontendStack.innerHTML = '';
+          (ex.frontendStack ?? []).forEach((s) => {
+            const li = document.createElement('li');
+            li.textContent = s;
+            drawerFrontendStack.appendChild(li);
+          });
+        }
+      } else {
+        drawerSplit.hidden = true;
+        drawerHighlights.hidden = false;
+
+        if (drawerHighlightsList) {
+          drawerHighlightsList.innerHTML = '';
+          (ex.highlights ?? []).forEach((item) => {
+            const li = document.createElement('li');
+            li.textContent = item;
+            drawerHighlightsList.appendChild(li);
+          });
+        }
+        if (drawerTags) {
+          drawerTags.innerHTML = '';
+          ex.tags.forEach((t) => {
+            const li = document.createElement('li');
+            li.textContent = t;
+            drawerTags.appendChild(li);
+          });
+        }
+      }
+    }
+
+    // Links
+    if (drawerLinks) {
+      drawerLinks.innerHTML = '';
+      ex.links.forEach((l, idx) => {
+        const a = document.createElement('a');
+        a.className = idx === 0 ? 'm-btn m-btn-gold' : 'm-btn';
+        a.href = l.href;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = `${l.label} ↗`;
+        drawerLinks.appendChild(a);
+      });
+      if (ex.caseStudyHref) {
+        const a = document.createElement('a');
+        a.className = 'm-btn';
+        a.href = ex.caseStudyHref;
+        a.textContent = 'Full case study →';
+        drawerLinks.appendChild(a);
+      }
+    }
+
+    if (drawerPos) {
+      drawerPos.textContent = `${ex.number} / ${String(exhibits.length).padStart(2, '0')}`;
+    }
+
+    drawerBody?.scrollTo({ top: 0 });
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    history.replaceState(null, '', `#exhibit-${ex.id}`);
+  }
+
+  function updatePlacard(ex: Exhibit | null): void {
+    if (!placard) return;
+    if (!ex || activeExhibitId) {
+      placard.hidden = true;
+      return;
+    }
+    if (placardNum) placardNum.textContent = `NO. ${ex.number}`;
+    if (placardCat) placardCat.textContent = ex.categoryLabel.toUpperCase();
+    if (placardYear) placardYear.textContent = ex.year.toUpperCase();
+    if (placardTitle) placardTitle.textContent = ex.title;
+    if (placardSub) placardSub.textContent = ex.subtitle;
+    placard.hidden = false;
+  }
+
+  function setIndexOpen(open: boolean): void {
+    if (!indexPanel) return;
+    indexPanel.hidden = !open;
+    indexToggleBtn?.setAttribute('aria-expanded', open ? 'true' : 'false');
+    controller?.setModalOpen(open || !(profileBackdrop?.hidden ?? true));
+  }
+
+  function setProfileOpen(open: boolean): void {
+    if (!profileBackdrop) return;
+    profileBackdrop.hidden = !open;
+    if (open) setIndexOpen(false);
+    controller?.setModalOpen(open);
+  }
+
+  function applyCategory(cat: 'all' | ExhibitCategory): void {
+    activeCategory = cat;
+    filterBtns.forEach((btn) => {
+      const match = btn.dataset.filter === cat;
+      btn.classList.toggle('active', match);
+      btn.setAttribute('aria-pressed', match ? 'true' : 'false');
+    });
+
+    // Update 2D fallback gallery filter state
+    document.querySelectorAll<HTMLElement>('[data-flat-category]').forEach((el) => {
+      const show = cat === 'all' || el.dataset.flatCategory === cat;
+      el.classList.toggle('dimmed', !show);
+    });
+
+    controller?.setCategory(cat);
+  }
+
+  function openExhibit(id: string): void {
+    setIndexOpen(false);
+    if (controller && !useFlatMode) {
+      controller.focusExhibitById(id);
+    } else {
+      const ex = exhibits.find((e) => e.id === id) ?? null;
+      renderDrawer(ex);
+    }
+  }
+
+  function closeExhibit(): void {
+    if (controller && !useFlatMode) {
+      controller.unfocus();
+    } else {
+      renderDrawer(null);
+    }
+  }
+
+  function stepFlatExhibit(dir: 1 | -1): void {
+    const matching = exhibits.filter((e) => activeCategory === 'all' || e.category === activeCategory);
+    if (matching.length === 0) return;
+    const idx = matching.findIndex((e) => e.id === activeExhibitId);
+    const next = matching[(idx + dir + matching.length) % matching.length];
+    if (next) renderDrawer(next);
+  }
+
+  function start3DGallery(): boolean {
+    if (!canvas || !stage3d) return false;
+    if (!supportsWebGL()) return false;
+
+    try {
+      controller = new GalleryController(canvas, exhibits, {
+        onHoverChange: (ex) => updatePlacard(ex),
+        onFocusChange: (ex) => {
+          updatePlacard(null);
+          renderDrawer(ex);
+        },
+        onProgressChange: (progress, activeSlot) => {
+          if (scrubberFill) scrubberFill.style.width = `${(progress * 100).toFixed(1)}%`;
+          bayBtns.forEach((btn, idx) => btn.classList.toggle('active', idx === activeSlot));
+          if (entranceCaption) {
+            const opacity = Math.max(0, 1 - progress * 7.5);
+            entranceCaption.style.opacity = opacity.toFixed(3);
+            entranceCaption.style.transform = `translate(-50%, ${(-progress * 36).toFixed(1)}px)`;
           }
         },
-        { threshold: 0.35 },
-      );
-      videos.forEach((v) => io.observe(v));
+        onReady: () => {
+          if (loader) {
+            loader.classList.add('is-hidden');
+            setTimeout(() => {
+              loader.hidden = true;
+            }, 320);
+          }
+          if (location.hash.startsWith('#exhibit-')) {
+            const targetId = location.hash.slice('#exhibit-'.length);
+            if (exhibits.some((e) => e.id === targetId)) {
+              controller?.focusExhibitById(targetId);
+            }
+          }
+        },
+      });
+      return true;
+    } catch {
+      return false;
     }
-
-    // About statement: words light up as it scrolls through the viewport.
-    const statement = document.querySelector<HTMLElement>('[data-reveal]');
-    if (statement && !reduce) {
-      const words = Array.from(statement.querySelectorAll<HTMLElement>('.w'));
-      statement.classList.add('is-scrubbed');
-      let ticking = false;
-      const paint = () => {
-        ticking = false;
-        const r = statement.getBoundingClientRect();
-        const start = innerHeight * 0.85;
-        const end = innerHeight * 0.35;
-        const p = Math.min(Math.max((start - r.top) / (start - end + r.height * 0.6), 0), 1);
-        const lit = Math.round(p * words.length);
-        words.forEach((w, i) => w.classList.toggle('lit', i < lit));
-      };
-      const onScroll = () => {
-        if (!ticking) {
-          ticking = true;
-          requestAnimationFrame(paint);
-        }
-      };
-      addEventListener('scroll', onScroll, { passive: true });
-      paint();
-      document.addEventListener('astro:before-swap', () => removeEventListener('scroll', onScroll), { once: true });
-    }
-
-    // Contact console: copying the email prints a confirmation line.
-    const out = document.querySelector('[data-console]');
-    document.querySelector<HTMLButtonElement>('[data-copy]')?.addEventListener('click', async (ev) => {
-      const btn = ev.currentTarget as HTMLButtonElement;
-      const value = btn.dataset.copy ?? '';
-      let ok = true;
-      try {
-        await navigator.clipboard.writeText(value);
-      } catch {
-        ok = false;
-      }
-      const cmd = document.createElement('p');
-      cmd.innerHTML = '<span class="me">$</span> copy --email';
-      const res = document.createElement('p');
-      res.className = ok ? 'ok' : 'out';
-      res.textContent = ok ? '✓ Copied to your clipboard' : 'Copy is blocked here. Select the address above instead.';
-      out?.append(cmd, res);
-      btn.textContent = ok ? 'Copied' : 'Copy email';
-    });
   }
-  document.addEventListener('astro:page-load', setupPage);
+
+  function setFlatMode(flat: boolean): void {
+    useFlatMode = flat;
+    if (flat) {
+      controller?.dispose();
+      controller = null;
+      if (stage3d) stage3d.hidden = true;
+      if (mobileGallery) mobileGallery.hidden = false;
+      if (modeToggleBtn) modeToggleBtn.textContent = '3D Corridor';
+      updatePlacard(null);
+    } else {
+      if (mobileGallery) mobileGallery.hidden = true;
+      if (stage3d) stage3d.hidden = false;
+      if (loader) {
+        loader.hidden = false;
+        loader.classList.remove('is-hidden');
+      }
+      if (modeToggleBtn) modeToggleBtn.textContent = '2D View';
+      const ok = start3DGallery();
+      if (!ok) setFlatMode(true);
+    }
+  }
+
+  // Decide initial mode: 3D curved corridor on desktop/tablet with WebGL, swipeable dark-museum gallery on small mobile or reduced motion
+  const preferReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isSmallMobile = window.matchMedia('(max-width: 767px)').matches;
+
+  if (isSmallMobile || preferReduced || !supportsWebGL()) {
+    setFlatMode(true);
+    if (location.hash.startsWith('#exhibit-')) {
+      const targetId = location.hash.slice('#exhibit-'.length);
+      const ex = exhibits.find((e) => e.id === targetId);
+      if (ex) renderDrawer(ex);
+    }
+  } else {
+    const ok = start3DGallery();
+    if (!ok) setFlatMode(true);
+  }
+
+  // --- Wire UI controls ---
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = (btn.dataset.filter ?? 'all') as 'all' | ExhibitCategory;
+      applyCategory(cat);
+    });
+  });
+
+  document.querySelector('[data-action="reset-view"]')?.addEventListener('click', () => {
+    setIndexOpen(false);
+    applyCategory('all');
+    closeExhibit();
+    controller?.jumpToProgress(0);
+  });
+
+  indexToggleBtn?.addEventListener('click', () => {
+    setIndexOpen(indexPanel?.hidden ?? true);
+  });
+
+  document.querySelector('[data-action="close-index"]')?.addEventListener('click', () => setIndexOpen(false));
+
+  document.querySelectorAll<HTMLButtonElement>('[data-jump-exhibit]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.jumpExhibit;
+      if (id) openExhibit(id);
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-open-exhibit]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.openExhibit;
+      if (id) openExhibit(id);
+    });
+  });
+
+  bayBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const slot = Number(btn.dataset.bay ?? 0);
+      controller?.jumpToSlot(slot);
+    });
+  });
+
+  modeToggleBtn?.addEventListener('click', () => {
+    closeExhibit();
+    setFlatMode(!useFlatMode);
+  });
+
+  // Drawer buttons
+  document.querySelector('[data-action="close-drawer"]')?.addEventListener('click', () => closeExhibit());
+  document.querySelector('[data-action="prev-exhibit"]')?.addEventListener('click', () => {
+    if (controller && !useFlatMode) controller.stepExhibit(-1);
+    else stepFlatExhibit(-1);
+  });
+  document.querySelector('[data-action="next-exhibit"]')?.addEventListener('click', () => {
+    if (controller && !useFlatMode) controller.stepExhibit(1);
+    else stepFlatExhibit(1);
+  });
+
+  // Profile / Resume modal
+  document.querySelector('[data-action="open-profile"]')?.addEventListener('click', () => setProfileOpen(true));
+  document.querySelector('[data-action="close-profile"]')?.addEventListener('click', () => setProfileOpen(false));
+  profileBackdrop?.addEventListener('click', (e) => {
+    if (e.target === profileBackdrop) setProfileOpen(false);
+  });
+
+  profileTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.profileTab;
+      profileTabs.forEach((t) => {
+        const active = t.dataset.profileTab === target;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      profilePanes.forEach((p) => {
+        p.hidden = p.dataset.pane !== target;
+      });
+    });
+  });
+
+  document.querySelector('[data-action="print-resume"]')?.addEventListener('click', () => {
+    window.print();
+  });
+
+  // Copy email button
+  const copyBtn = document.querySelector<HTMLButtonElement>('[data-copy-email]');
+  copyBtn?.addEventListener('click', async () => {
+    const email = copyBtn.dataset.copyEmail ?? '';
+    try {
+      await navigator.clipboard.writeText(email);
+      copyBtn.textContent = '✓ Email copied';
+      setTimeout(() => {
+        copyBtn.textContent = 'Copy email';
+      }, 2400);
+    } catch {
+      copyBtn.textContent = email;
+    }
+  });
+
+  // Global Escape handler for modals & flat drawer
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (profileBackdrop && !profileBackdrop.hidden) {
+      setProfileOpen(false);
+    } else if (indexPanel && !indexPanel.hidden) {
+      setIndexOpen(false);
+    } else if (useFlatMode && activeExhibitId) {
+      closeExhibit();
+    }
+  });
+
+  window.addEventListener('beforeunload', () => {
+    controller?.dispose();
+  });
 </script>
 
 <style>
-  /* Work */
-  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-top: 1.25rem; }
-
-  /* Path: large outlined years down a line */
-  .path { position: relative; padding: 0; list-style: none; }
-  .path::before {
-    content: '';
-    position: absolute;
-    left: 0.45rem;
-    top: 0.5rem;
-    bottom: 0.5rem;
-    width: 1px;
-    background: linear-gradient(var(--me), var(--line-2) 30%, var(--line-2));
-  }
-  .step {
+  .gallery-root {
     position: relative;
-    display: grid;
-    grid-template-columns: minmax(10rem, 0.8fr) minmax(0, 2fr);
-    gap: clamp(1.5rem, 4vw, 3rem);
-    padding: 0 0 clamp(3rem, 7vw, 5rem) 2.5rem;
+    min-height: 100svh;
+    background: var(--obsidian);
   }
-  .step::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.85rem;
-    width: 0.95rem;
-    height: 0.95rem;
-    border-radius: 50%;
-    background: var(--bg);
-    border: 2px solid var(--line-2);
-  }
-  .step.current::before { border-color: var(--me); box-shadow: 0 0 0 5px color-mix(in oklch, var(--me) 18%, transparent); }
-  .year {
-    font-size: clamp(3rem, 7vw, 5.5rem);
-    font-weight: 600;
-    letter-spacing: -0.06em;
-    line-height: 0.9;
-    color: transparent;
-    -webkit-text-stroke: 1.5px var(--line-2);
-  }
-  .current .year { -webkit-text-stroke-color: var(--me); }
-  .step-body { display: grid; gap: 0.55rem; align-content: start; }
-  .step-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.4rem; }
-  .step h3 { font-size: var(--t-h3); font-weight: 650; letter-spacing: -0.03em; line-height: 1.15; }
-  .org { color: var(--me); font-weight: 550; }
-  .step-text { color: var(--ink-2); max-width: var(--measure); }
-  .step .tags { margin-top: 0.5rem; }
 
-  /* About */
-  .about-kicker { font-size: var(--t-sm); font-weight: 600; color: var(--me); margin-bottom: 1.25rem; }
-  .statement {
-    font-size: clamp(1.5rem, 3.2vw, 2.4rem);
-    font-weight: 550;
-    letter-spacing: -0.03em;
-    line-height: 1.3;
-    max-width: 30em;
-  }
-  .statement.is-scrubbed .w { color: var(--ink-3); transition: color 0.25s; }
-  .statement.is-scrubbed .w.lit { color: var(--ink); }
-
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-    margin-top: clamp(2.5rem, 6vw, 4rem);
-    padding: 0;
-    list-style: none;
-  }
-  .stat-card {
-    display: grid;
-    gap: 0.75rem;
-    align-content: start;
-    padding: 1.5rem;
-    border-radius: var(--radius-lg);
-    background: var(--card);
-    border: 1px solid var(--line);
-  }
-  .stat-card .stat-value { font-size: clamp(2.5rem, 5vw, 3.6rem); font-weight: 600; letter-spacing: -0.05em; line-height: 1; color: var(--me); }
-  .stat-ai .stat-value { color: var(--ai); }
-  .stat-card .stat-label { color: var(--ink-2); max-width: 24ch; }
-
-  .sub-title {
-    margin-top: clamp(4rem, 9vw, 6rem);
-    font-size: clamp(1.6rem, 3vw, 2.2rem);
-    font-weight: 650;
-    letter-spacing: -0.035em;
-  }
-  .sub-lead { color: var(--ink-2); margin: 0.4rem 0 1.75rem; max-width: 56ch; }
-
-  .skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-  .skill { padding: 1.5rem; border-radius: var(--radius-lg); background: var(--card); border: 1px solid var(--line); }
-  .skill h4 { font-size: var(--t-body); font-weight: 650; margin-bottom: 1rem; }
-
-  .certs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; padding: 0; list-style: none; }
-  .cert {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-    padding: 1.5rem;
-    border-radius: var(--radius-lg);
-    background: var(--card);
-    border: 1px solid var(--line);
-  }
-  .cert-top { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }
-  .cert-issuer { font-weight: 650; }
-  .cert h4 { font-size: 1.125rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.3; }
-  .cert-platform { font-size: var(--t-xs); color: var(--ink-3); }
-  .cert-text { color: var(--ink-2); font-size: var(--t-sm); flex: 1; }
-  .cert-link { margin-top: 0.75rem; font-weight: 600; color: var(--me); font-size: var(--t-sm); }
-  .cert-link.muted { color: var(--ink-3); }
-
-  /* Contact */
-  .contact {
-    margin-top: clamp(2rem, 6vw, 4rem);
-    background:
-      radial-gradient(60% 80% at 15% 100%, color-mix(in oklch, var(--me) 14%, transparent), transparent 70%),
-      radial-gradient(50% 70% at 90% 10%, color-mix(in oklch, var(--ai) 16%, transparent), transparent 70%);
-    border-top: 1px solid var(--line);
-  }
-  .contact-inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    gap: clamp(2rem, 6vw, 5rem);
-    align-items: center;
-  }
-  .contact h2 { font-size: var(--t-h2); font-weight: 650; letter-spacing: -0.04em; line-height: 1.05; }
-  .contact-copy p { margin-top: 1rem; color: var(--ink-2); font-size: var(--t-lead); max-width: 34ch; }
-  .console {
-    border-radius: var(--radius-lg);
-    background: #0a111c;
-    border: 1px solid #263347;
-    box-shadow: var(--shadow);
+  .stage-3d {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
     overflow: hidden;
-    color: #c9d4e3;
+    background: #070605;
   }
-  .console-head {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.8rem 1rem;
-    border-bottom: 1px solid #1a2434;
-  }
-  .console-head span { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #263347; }
-  .console-head p { margin-left: auto; font-size: var(--t-xs); color: #5d6d84; }
-  .console-body { min-height: 9rem; padding: 1.25rem; font-size: var(--t-sm); line-height: 1.9; }
-  .console-body :global(.me) { color: #34e0a1; }
-  .console-body :global(.out) { color: #93a3b8; }
-  .console-body :global(.ok) { color: #34e0a1; }
-  .console-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0 1.25rem 1.25rem; }
-  .console-actions .btn:not(.btn-solid) { background: #121b2a; border-color: #263347; color: #e8eef6; }
-  .console-actions .btn:not(.btn-solid):hover { border-color: #34e0a1; color: #34e0a1; }
-  .console-actions .btn-solid { background: #34e0a1; border-color: #34e0a1; color: #04130d; }
 
-  @media (max-width: 62rem) {
-    .grid-3, .certs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .contact-inner { grid-template-columns: 1fr; }
+  .stage-3d[hidden] {
+    display: none;
   }
-  @media (max-width: 48rem) {
-    .grid-2, .grid-3, .certs, .skills, .stats { grid-template-columns: 1fr; }
-    .step { grid-template-columns: 1fr; gap: 0.75rem; }
-    .year { font-size: 3rem; }
+
+  #gallery-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  /* Subtle Architectural Entrance Overlay */
+  .entrance-caption {
+    position: fixed;
+    left: 50%;
+    bottom: 5.1rem;
+    z-index: 10;
+    transform: translateX(-50%);
+    text-align: center;
+    pointer-events: none;
+    transition: opacity 0.2s linear;
+    text-shadow: 0 4px 24px rgb(0 0 0 / 0.95);
+  }
+
+  .entrance-caption p:first-child {
+    font-size: 0.65rem;
+    letter-spacing: 0.22em;
+    color: var(--gold);
+  }
+
+  .entrance-caption h1 {
+    margin-top: 0.15rem;
+    font-size: clamp(2rem, 3.8vw, 3.1rem);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    line-height: 1.05;
+    color: var(--ivory);
+  }
+
+  .entrance-sub {
+    margin-top: 0.35rem;
+    font-size: 0.8rem;
+    color: rgb(235 224 205 / 0.72);
+    letter-spacing: 0.02em;
+  }
+
+  /* Entrance Loading Veil */
+  .loader {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(60% 50% at 50% 45%, #17130e, #070605 70%);
+    transition: opacity 0.5s var(--ease);
+  }
+
+  .loader.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .loader-inner {
+    text-align: center;
+    display: grid;
+    gap: 0.55rem;
+    justify-items: center;
+  }
+
+  .loader-kicker {
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+  }
+
+  .loader-title {
+    font-size: 2.2rem;
+    font-weight: 400;
+    color: var(--ivory);
+  }
+
+  .loader-bar {
+    margin-top: 0.5rem;
+    width: 11rem;
+    height: 1px;
+    background: rgb(217 180 104 / 0.2);
+    overflow: hidden;
+  }
+
+  .loader-bar span {
+    display: block;
+    width: 45%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, var(--gold-bright), transparent);
+    animation: slide-gold 1.3s ease-in-out infinite;
+  }
+
+  @keyframes slide-gold {
+    from {
+      transform: translateX(-110%);
+    }
+    to {
+      transform: translateX(260%);
+    }
   }
 </style>

@@ -1,0 +1,446 @@
+---
+import { exhibits } from '../data/gallery';
+---
+
+<section id="mobile-gallery" class="flat-gallery no-print" hidden aria-label="Curated exhibition gallery">
+  <div class="corridor-bg" aria-hidden="true">
+    <div class="ceiling-glow"></div>
+    <div class="baseboard-led"></div>
+    <div class="floor-reflection"></div>
+  </div>
+
+  <div class="flat-intro">
+    <p class="mono flat-kicker">VIRTUAL ART GALLERY · SWIPE TO EXPLORE</p>
+    <h1 class="serif">Curated Works &amp; Credentials</h1>
+  </div>
+
+  <div class="frame-rail" id="flat-frame-rail" role="list">
+    {
+      exhibits.map((ex) => (
+        <article class="museum-bay" role="listitem" data-flat-category={ex.category} data-flat-id={ex.id}>
+          <!-- Overhead matte-black sconce & warm amber spotlight cone -->
+          <div class="bay-sconce" aria-hidden="true">
+            <span class="sconce-housing">
+              <span class="sconce-lens" />
+            </span>
+            <span class="sconce-cone" />
+          </div>
+
+          <!-- Brass framed exhibit button -->
+          <button
+            type="button"
+            class="brass-frame"
+            data-open-exhibit={ex.id}
+            aria-label={`Inspect ${ex.title}, ${ex.categoryLabel}`}
+          >
+            <span class="brass-bevel">
+              <span class="canvas-mat">
+                <span class="canvas-head mono">
+                  <span>NO. {ex.number}</span>
+                  <span>
+                    {ex.categoryLabel.toUpperCase()} · {ex.year.toUpperCase()}
+                  </span>
+                </span>
+
+                <span class="canvas-visual">
+                  {ex.posterSrc ? (
+                    <img src={ex.posterSrc} alt={`${ex.title} preview`} loading="lazy" />
+                  ) : ex.endpoint ? (
+                    <span class="visual-api mono">
+                      <span class="api-badge">{ex.endpoint.split(' ')[0]}</span>
+                      <span class="api-path">{ex.endpoint.split(' ').slice(1).join(' ')}</span>
+                      <span class="api-ok">200 OK · BACK-END API</span>
+                    </span>
+                  ) : (
+                    <span class="visual-seal">
+                      <span class="seal-mono serif">{ex.monogram ?? ex.categoryLabel}</span>
+                      <span class="seal-inst mono">{ex.institution ?? ex.badge}</span>
+                    </span>
+                  )}
+                </span>
+
+                <span class="canvas-copy">
+                  <span class="canvas-badge mono">{ex.badge}</span>
+                  <span class="canvas-title serif">{ex.title}</span>
+                  <span class="canvas-sub">{ex.subtitle}</span>
+                  {ex.stat && (
+                    <span class="canvas-stat">
+                      <strong class="mono">{ex.stat.value}</strong>
+                      <span>{ex.stat.label}</span>
+                    </span>
+                  )}
+                </span>
+
+                <span class="canvas-cta mono">
+                  <span>Inspect exhibit</span>
+                  <span aria-hidden="true">→</span>
+                </span>
+              </span>
+            </span>
+          </button>
+
+          <!-- Subtle dark floor reflection shadow below each frame -->
+          <div class="frame-floor-glow" aria-hidden="true" />
+        </article>
+      ))
+    }
+  </div>
+
+  <p class="flat-hint mono">Swipe horizontally or use filters above · Tap any frame for full details</p>
+</section>
+
+<style>
+  .flat-gallery {
+    position: relative;
+    min-height: 100svh;
+    padding: 8.6rem 0 2.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: #080706;
+    overflow: hidden;
+  }
+
+  .flat-gallery[hidden] {
+    display: none;
+  }
+
+  .corridor-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .ceiling-glow {
+    position: absolute;
+    inset: 0 0 38% 0;
+    background: linear-gradient(180deg, #060504 0%, #15120f 45%, #110f0c 100%);
+  }
+
+  .baseboard-led {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 24%;
+    height: 2px;
+    background: linear-gradient(90deg, rgb(255 224 163 / 0.3), #ffebb8 50%, rgb(255 224 163 / 0.3));
+    box-shadow:
+      0 0 18px 3px rgb(228 164 78 / 0.55),
+      0 10px 44px 8px rgb(217 152 68 / 0.25);
+  }
+
+  .floor-reflection {
+    position: absolute;
+    inset: 76% 0 0 0;
+    background: linear-gradient(180deg, rgb(42 30 16 / 0.55) 0%, #090807 42%, #050403 100%);
+  }
+
+  .flat-intro {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 0 var(--gutter);
+    margin-bottom: 0.5rem;
+  }
+
+  .flat-kicker {
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    color: var(--gold);
+  }
+
+  .flat-intro h1 {
+    margin-top: 0.2rem;
+    font-size: clamp(1.75rem, 5vw, 2.5rem);
+    font-weight: 500;
+    color: var(--ivory);
+  }
+
+  .frame-rail {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    gap: clamp(1.4rem, 4vw, 2.4rem);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 1.5rem max(var(--gutter), calc(50vw - 10.5rem)) 2.5rem;
+    scrollbar-width: none;
+  }
+
+  .frame-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .museum-bay {
+    position: relative;
+    flex: 0 0 clamp(17.5rem, 74vw, 21rem);
+    scroll-snap-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+  }
+
+  .museum-bay.dimmed {
+    display: none;
+  }
+
+  .bay-sconce {
+    position: relative;
+    width: 100%;
+    height: 3.1rem;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .sconce-housing {
+    position: relative;
+    z-index: 2;
+    width: 3.2rem;
+    height: 0.9rem;
+    border-radius: 3px;
+    background: #141210;
+    border: 1px solid rgb(255 240 210 / 0.1);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 2px;
+  }
+
+  .sconce-lens {
+    width: 2.3rem;
+    height: 3px;
+    border-radius: 99px;
+    background: #fff2d4;
+    box-shadow: 0 2px 14px 4px rgb(246 196 112 / 0.85);
+  }
+
+  .sconce-cone {
+    position: absolute;
+    top: 0.65rem;
+    left: 50%;
+    width: 120%;
+    height: 15rem;
+    transform: translateX(-50%);
+    background: radial-gradient(
+      55% 80% at 50% 0%,
+      rgb(248 195 112 / 0.36) 0%,
+      rgb(212 138 56 / 0.14) 48%,
+      transparent 76%
+    );
+    filter: blur(4px);
+    z-index: 1;
+  }
+
+  .brass-frame {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    aspect-ratio: 3 / 4.85;
+    padding: 10px;
+    border: 0;
+    border-radius: 4px;
+    background: linear-gradient(
+      145deg,
+      #ebd092 0%,
+      #b98e43 28%,
+      #7c5b25 54%,
+      #d6ae62 80%,
+      #946f30 100%
+    );
+    box-shadow:
+      0 26px 50px -16px rgb(0 0 0 / 0.95),
+      0 -6px 24px -8px rgb(242 192 104 / 0.45),
+      inset 0 1px 1px rgb(255 243 210 / 0.65);
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.32s var(--ease), box-shadow 0.32s var(--ease);
+  }
+
+  .brass-frame:hover {
+    transform: translateY(-4px) scale(1.01);
+    box-shadow:
+      0 32px 60px -14px rgb(0 0 0 / 0.98),
+      0 -10px 32px -6px rgb(248 206 122 / 0.65),
+      inset 0 1px 1px rgb(255 246 220 / 0.8);
+  }
+
+  .brass-bevel {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    padding: 5px;
+    background: #0a0908;
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 1px rgb(217 180 104 / 0.25);
+  }
+
+  .canvas-mat {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    padding: 0.95rem 0.95rem 0.85rem;
+    background:
+      radial-gradient(90% 35% at 50% 0%, rgb(235 190 112 / 0.14), transparent 70%),
+      linear-gradient(180deg, #171410, #0b0a08);
+    border: 1px solid rgb(217 180 104 / 0.2);
+  }
+
+  .canvas-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid rgb(217 180 104 / 0.24);
+  }
+
+  .canvas-visual {
+    margin-top: 0.75rem;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 4px;
+    border: 1px solid rgb(217 180 104 / 0.32);
+    overflow: hidden;
+    background: #0d0c0a;
+    display: grid;
+    place-items: center;
+  }
+
+  .canvas-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.92) contrast(1.04);
+  }
+
+  .visual-api {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.8rem;
+    width: 100%;
+    text-align: left;
+    font-size: 0.72rem;
+  }
+
+  .api-badge {
+    width: fit-content;
+    padding: 0.12rem 0.45rem;
+    border-radius: 3px;
+    background: rgb(217 180 104 / 0.16);
+    border: 1px solid rgb(217 180 104 / 0.45);
+    color: var(--gold-bright);
+    font-weight: 600;
+  }
+
+  .api-path {
+    color: var(--ivory);
+    word-break: break-all;
+  }
+
+  .api-ok {
+    font-size: 0.64rem;
+    color: var(--ivory-3);
+  }
+
+  .visual-seal {
+    display: grid;
+    place-items: center;
+    gap: 0.25rem;
+    text-align: center;
+    padding: 0.75rem;
+  }
+
+  .seal-mono {
+    font-size: 2.3rem;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--gold-bright);
+  }
+
+  .seal-inst {
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+    color: var(--ivory-2);
+    text-transform: uppercase;
+  }
+
+  .canvas-copy {
+    margin-top: 0.85rem;
+    display: grid;
+    gap: 0.3rem;
+    align-content: start;
+    flex: 1;
+  }
+
+  .canvas-badge {
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .canvas-title {
+    font-size: 1.55rem;
+    font-weight: 500;
+    line-height: 1.05;
+    color: var(--ivory);
+  }
+
+  .canvas-sub {
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--ivory-2);
+  }
+
+  .canvas-stat {
+    margin-top: 0.45rem;
+    padding-top: 0.45rem;
+    border-top: 1px solid rgb(217 180 104 / 0.18);
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.74rem;
+    color: var(--ivory-3);
+  }
+
+  .canvas-stat strong {
+    color: var(--gold-bright);
+    font-size: 0.92rem;
+    white-space: nowrap;
+  }
+
+  .canvas-cta {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 0.55rem;
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgb(217 180 104 / 0.75);
+  }
+
+  .frame-floor-glow {
+    width: 78%;
+    height: 1.6rem;
+    margin-top: 0.9rem;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(224 172 88 / 0.22), transparent);
+    filter: blur(8px);
+    pointer-events: none;
+  }
+
+  .flat-hint {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 0 var(--gutter);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: var(--ivory-3);
+  }
+</style>
